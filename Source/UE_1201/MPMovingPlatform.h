@@ -19,16 +19,20 @@ protected:
 
 private :
 	void TickServerOnly(float deltaSeconds);
+	void TickServerTimeSync();
 
 protected :
 	UPROPERTY(VisibleAnywhere, Category = "Platform")
 	TObjectPtr<class UStaticMeshComponent> Mesh;
 
-	UPROPERTY(EidtAnywhere, Category = "Platform", meta = (MakeEditWidget))
+	UPROPERTY(EditAnywhere, Category = "Platform", meta = (MakeEditWidget))
 	FVector TargetOffset = FVector(0.f, 0.f, 300.f);
 
-	UPROPERTY(EidtAnywhere, Category = "Platform", meta = (ClampMin = "1.0"))
+	UPROPERTY(EditAnywhere, Category = "Platform", meta = (ClampMin = "1.0"))
 	float Speed = 200.f;
+
+	UPROPERTY(EditAnywhere, Category = "Platform|Network")
+	bool bUseServerTimeSync = true;
 
 private :
 	FVector StartLocation;
