@@ -1,5 +1,9 @@
-// Fill out your copyright notice in the Description page of Project Settings.
-
-
 #include "MPPlayerState.h"
+#include "MPLogHelpers.h"
 
+void AMPPlayerState::BeginPlay()
+{
+	Super::BeginPlay();
+
+	MP_LOG(TEXT("BeginPlay	PlayerName=%s"), *GetPlayerName());
+}

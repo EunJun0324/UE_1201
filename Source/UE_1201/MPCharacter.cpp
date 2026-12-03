@@ -28,6 +28,11 @@ AMPCharacter::AMPCharacter()
 		movement->MaxWalkSpeed = 500.f;
 		movement->BrakingDecelerationFalling = 1500.f;
 	}
+
+	{
+		GetMesh()->SetRelativeLocation(FVector(0.f, 0.f, -90.f));
+		GetMesh()->SetRelativeRotation(FRotator(0.f, -90.f, 0.f));
+	}
 	
 	SpringArm = CreateDefaultSubobject<USpringArmComponent>(TEXT("SpringArm"));
 	SpringArm->SetupAttachment(RootComponent);
@@ -43,12 +48,15 @@ void AMPCharacter::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
 
+	if (bShowRoleDebug)
+	{
+		DrawRoleDebug();
+	}
 }
 
 void AMPCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
 {
 	Super::SetupPlayerInputComponent(PlayerInputComponent);
-
 
 	if(UEnhancedInputComponent* eIC = Cast<UEnhancedInputComponent>(PlayerInputComponent))
 	{
@@ -61,9 +69,19 @@ void AMPCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputCompone
 
 void AMPCharacter::NotifyControllerChanged()
 {
-
 	Super::NotifyControllerChanged();
 
+	if (const APlayerController* playerController = Cast<APlayerController>(Controller))
+	{
+		if (UEnhancedInputLocalPlayerSubsystem* subSystem =
+			ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(playerController->GetLocalPlayer()))
+		{
+			if (DefaultMappingContext)
+			{
+				subSystem->AddMappingContext(DefaultMappingContext, 0);
+			}
+		}
+	}
 }
 
 
@@ -71,10 +89,22 @@ void AMPCharacter::BeginPlay()
 {
 	Super::BeginPlay();
 	
+	MP_LOG(TEXT("BeginPlay	LocalRole=%s	RemoteRole=%s"),
+		*UEnum::GetValueAsString(GetLocalRole()), 
+		*UEnum::GetValueAsString(GetRemoteRole()))
 }
 
 void AMPCharacter::DrawRoleDebug()
 {
+	const FString text = FString::Printf(TEXT("Local : %s\nRemote : %s"),
+		*UEnum::GetValueAsString(GetLocalRole()),
+		*UEnum::GetValueAsString(GetRemoteRole()));
+
+	// 내가 조종하는 캐릭터는 초록 아니라면 흰색
+	const FColor color = IsLocallyControlled() ? FColor::Green : FColor::White;
+
+	// 액터 기준 상대좌표에서 로그를 그림.
+	DrawDebugString(GetWorld(), FVector(0.f, 0.f, 120.f), text, this, color, 0.f, true, 1.2f);
 }
 
 void AMPCharacter::Move(const FInputActionValue& Value)

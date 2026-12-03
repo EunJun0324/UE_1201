@@ -1,5 +1,9 @@
-// Fill out your copyright notice in the Description page of Project Settings.
-
-
 #include "MPGameState.h"
+#include "MPLogHelpers.h"
 
+void AMPGameState::BeginPlay()
+{
+	Super::BeginPlay();
+
+	MP_LOG(TEXT("BeginPlay"));
+}
