@@ -34,14 +34,18 @@ AMPCharacter::AMPCharacter()
 		GetMesh()->SetRelativeRotation(FRotator(0.f, -90.f, 0.f));
 	}
 	
-	SpringArm = CreateDefaultSubobject<USpringArmComponent>(TEXT("SpringArm"));
-	SpringArm->SetupAttachment(RootComponent);
-	SpringArm->TargetArmLength = 400.f;
-	SpringArm->bUsePawnControlRotation = true;
+	{
+		SpringArm = CreateDefaultSubobject<USpringArmComponent>(TEXT("SpringArm"));
+		SpringArm->SetupAttachment(RootComponent);
+		SpringArm->TargetArmLength = 400.f;
+		SpringArm->bUsePawnControlRotation = true;
+	}
 
-	Camera = CreateDefaultSubobject<UCameraComponent>(TEXT("Camera"));
-	Camera->SetupAttachment(SpringArm, USpringArmComponent::SocketName);
-	Camera->bUsePawnControlRotation = false;
+	{
+		Camera = CreateDefaultSubobject<UCameraComponent>(TEXT("Camera"));
+		Camera->SetupAttachment(SpringArm, USpringArmComponent::SocketName);
+		Camera->bUsePawnControlRotation = false;
+	}
 }
 
 void AMPCharacter::Tick(float DeltaTime)

@@ -9,16 +9,18 @@ AMPMovingPlatform::AMPMovingPlatform()
 	USceneComponent* root = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
 	SetRootComponent(root);
 
-	Mesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Mesh"));
-	Mesh->SetupAttachment(root);
-
 	{
-		static ConstructorHelpers::FObjectFinder<UStaticMesh> CUBE_MESH(TEXT("/Engine/BasicShapes/Cube.Cube"));
-		if (CUBE_MESH.Succeeded()) { Mesh->SetStaticMesh(CUBE_MESH.Object); }
-		else { UE_LOG(LogTemp, Warning, TEXT("CUBE_MESH is not loaded")); }
-	}
+		Mesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Mesh"));
+		Mesh->SetupAttachment(root);
 
-	Mesh->SetRelativeScale3D(FVector(3.f, 3.f, 0.3f));
+		{
+			static ConstructorHelpers::FObjectFinder<UStaticMesh> CUBE_MESH(TEXT("/Engine/BasicShapes/Cube.Cube"));
+			if (CUBE_MESH.Succeeded()) { Mesh->SetStaticMesh(CUBE_MESH.Object); }
+			else { UE_LOG(LogTemp, Warning, TEXT("CUBE_MESH is not loaded")); }
+		}
+
+		Mesh->SetRelativeScale3D(FVector(3.f, 3.f, 0.3f));
+	}
 
 	bReplicates = true;
 

@@ -14,9 +14,21 @@ class UE_1201_API AMPSwitchPlatform : public AActor
 public:	
 	AMPSwitchPlatform();
 
-	virtual void Tick(float DeltaTime) override;
+	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
+
 protected:
 	virtual void BeginPlay() override;
+
+protected:
+	UFUNCTION()
+	void OnRep_IsOn();
+
+	UFUNCTION()
+	void OnTriggerBeginOverlap(UPrimitiveComponent* overlappedComponent, AActor* otherActor, UPrimitiveComponent* otherComp, int32 otherBodyIndex, bool bFromSweep, const FHitResult& sweepResult);
+
+private :
+	void SetIsOn(bool bNewIsOn);
+	void ApplyVisuals();
 
 protected :
 	UPROPERTY(VisibleAnywhere, Category = "Switch")
@@ -31,4 +43,18 @@ protected :
 	UPROPERTY(EditAnywhere, Category = "Switch")
 	float ActiveDuration = 5.f;
 
+	UPROPERTY(EditAnywhere, Category = "Switch")
+	FLinearColor OffColor = FLinearColor::Black;
+
+	UPROPERTY(EditAnywhere, Category = "Switch")
+	FLinearColor OnColor = FLinearColor::Green;
+
+	UPROPERTY(ReplicatedUsing = OnRep_IsOn)
+	bool bIsOn = false;
+
+private :
+	struct FTimerHandle OffTimerHandle;
+
+	UPROPERTY()
+	TObjectPtr<class UMaterialInstanceDynamic> DynamicMaterial;
 };
