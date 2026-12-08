@@ -25,6 +25,7 @@ AMPSwitchPlatform::AMPSwitchPlatform()
 		Trigger->SetupAttachment(Mesh);
 		Trigger->SetBoxExtent(FVector(50.f, 50.f, 100.f));
 		Trigger->SetRelativeLocation(FVector(0.f, 0.f, 150.f));
+		Trigger->SetCollisionProfileName(TEXT("Trigger"));
 	}
 
 	bReplicates = true;
