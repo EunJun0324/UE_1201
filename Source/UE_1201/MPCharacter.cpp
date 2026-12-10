@@ -2,6 +2,7 @@
 #include "MPLogHelpers.h"
 #include "Camera/CameraComponent.h"
 #include "Components/CapsuleComponent.h"
+#include "DrawDebugHelpers.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/SpringArmComponent.h"
 #include "EnhancedInputComponent.h"
@@ -9,7 +10,6 @@
 #include "InputActionValue.h"
 #include "Kismet/GameplayStatics.h"
 #include "Sound/SoundCue.h"
-#include "DrawDebugHelpers.h"
 
 AMPCharacter::AMPCharacter()
 {

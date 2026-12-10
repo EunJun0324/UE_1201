@@ -30,6 +30,34 @@ protected :
 private :
 	void SetCoinActive(bool bNewActive);
 
+protected :
+	UPROPERTY(VisibleAnywhere, Category = "Coin")
+	TObjectPtr<class USphereComponent> Collision;
+
+	UPROPERTY(VisibleAnywhere, Category = "Coin")
+	TObjectPtr<class UStaticMeshComponent> Mesh;
+
+	UPROPERTY(VisibleAnywhere, Category = "Coin")
+	TObjectPtr<class URotatingMovementComponent> Rotator;
+
+	UPROPERTY(VisibleAnywhere, Category = "Coin")
+	int32 CoinValue = 1;
+
+	UPROPERTY(VisibleAnywhere, Category = "Coin")
+	float RespawnDelay = 5.f;
+
+	UPROPERTY(VisibleAnywhere, Category = "Coin")
+	FLinearColor CoinColor = FLinearColor::Yellow;
+
+	UPROPERTY(VisibleAnywhere, Category = "Coin")
+	TObjectPtr<class USoundCue> PickupSound;
+
+	UPROPERTY(ReplicatedUsing = OnRep_IsActive)
+	bool bIsActive = true;
+
+private :
+	struct FTimerHandle RespawnTimerHanle;
+
 public:
 	int32 GetCoinValue() const { return 0; }
 };
