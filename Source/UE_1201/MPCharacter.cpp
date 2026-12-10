@@ -7,6 +7,8 @@
 #include "EnhancedInputComponent.h"
 #include "EnhancedInputSubsystems.h"
 #include "InputActionValue.h"
+#include "Kismet/GameplayStatics.h"
+#include "Sound/SoundCue.h"
 #include "DrawDebugHelpers.h"
 
 AMPCharacter::AMPCharacter()
@@ -64,10 +66,12 @@ void AMPCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputCompone
 
 	if(UEnhancedInputComponent* eIC = Cast<UEnhancedInputComponent>(PlayerInputComponent))
 	{
-		eIC->BindAction(JumpAction, ETriggerEvent::Started, this, &AMPCharacter::Jump);
+		eIC->BindAction(JumpAction, ETriggerEvent::Started  , this,      &AMPCharacter::Jump);
 		eIC->BindAction(JumpAction, ETriggerEvent::Completed, this, &ACharacter::StopJumping);
-		eIC->BindAction(MoveAction, ETriggerEvent::Triggered, this, &AMPCharacter::Move);
-		eIC->BindAction(LookAction, ETriggerEvent::Triggered, this, &AMPCharacter::Look);
+		eIC->BindAction(MoveAction, ETriggerEvent::Triggered, this,      &AMPCharacter::Move);
+		eIC->BindAction(LookAction, ETriggerEvent::Triggered, this,      &AMPCharacter::Look);
+		eIC->BindAction(LookAction, ETriggerEvent::Triggered, this,      &AMPCharacter::Look);
+		eIC->BindAction(DashAction, ETriggerEvent::Started  , this,      &AMPCharacter::Dash);
 	}
 }
 
@@ -98,6 +102,22 @@ void AMPCharacter::BeginPlay()
 		*UEnum::GetValueAsString(GetRemoteRole()))
 }
 
+void AMPCharacter::Server_Dash_Implementation()
+{
+	if (!CanDash()) return;
+
+	PerformDash();
+	Multicast_PlayDashEffect();
+}
+
+void AMPCharacter::Multicast_PlayDashEffect_Implementation()
+{
+	if (DashSound)
+	{ UGameplayStatics::PlaySoundAtLocation(this, DashSound, GetActorLocation()); }
+
+	DrawDebugSphere(GetWorld(), GetActorLocation(), 60.f, 12, FColor::Cyan, false, 0.5f);
+}
+
 void AMPCharacter::DrawRoleDebug()
 {
 	const FString text = FString::Printf(TEXT("Local : %s\nRemote : %s"),
@@ -109,6 +129,19 @@ void AMPCharacter::DrawRoleDebug()
 
 	// 액터 기준 상대좌표에서 로그를 그림.
 	DrawDebugString(GetWorld(), FVector(0.f, 0.f, 120.f), text, this, color, 0.f, true, 1.2f);
+}
+
+bool AMPCharacter::CanDash() const
+{
+	return GetWorld()->GetTimeSeconds() - LastDashTime >= DashCooldown;
+}
+
+void AMPCharacter::PerformDash()
+{
+	LastDashTime = GetWorld()->GetTimeSeconds();
+
+	const FVector direction = GetActorForwardVector().GetSafeNormal2D();
+	LaunchCharacter(direction * DashStrength + FVector(0.f, 0.f, 150.f), true, false);
 }
 
 void AMPCharacter::Move(const FInputActionValue& Value)
@@ -131,6 +164,18 @@ void AMPCharacter::Look(const FInputActionValue & Value)
 	AddControllerYawInput(Axis.X);
 	AddControllerPitchInput(Axis.Y);
 
+}
+
+void AMPCharacter::Dash()
+{
+	if (!CanDash()) return;
+
+	if (!HasAuthority())
+	{
+		PerformDash();
+	}
+
+	Server_Dash();
 }
       
 void AMPCharacter::Jump()

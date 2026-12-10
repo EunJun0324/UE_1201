@@ -19,12 +19,22 @@ public:
 protected:
 	virtual void BeginPlay() override;
 
+protected : // RPC
+	UFUNCTION(Server, Reliable)
+	void Server_Dash();
+
+	UFUNCTION(NetMulticast, Unreliable)
+	void Multicast_PlayDashEffect();
+
 protected :
 	void DrawRoleDebug();
+	bool CanDash() const;
+	void PerformDash();
 
 protected :
 	void Move(const struct FInputActionValue& Value);
 	void Look(const struct FInputActionValue & Value);
+	void Dash();
 	virtual void Jump() override;
 
 protected : // Camera
@@ -47,8 +57,23 @@ protected : // Input
 	UPROPERTY(EditDefaultsOnly, Category = "Input")
 	TObjectPtr<class UInputAction> JumpAction;
 
+	UPROPERTY(EditDefaultsOnly, Category = "Input")
+	TObjectPtr<class UInputAction> DashAction;
+
 protected : // Debug
 	UPROPERTY(EditAnywhere, Category = "Debug")
 	bool bShowRoleDebug = true;
 
+protected : // Dash
+	UPROPERTY(EditDefaultsOnly, Category = "Dash")
+	float DashStrength = 1500.f;
+
+	UPROPERTY(EditDefaultsOnly, Category = "Dash")
+	float DashCooldown = 1.5f;
+
+	UPROPERTY(EditDefaultsOnly, Category = "Dash")
+	TObjectPtr<class USoundCue> DashSound;
+
+private :
+	float LastDashTime = -100.f;
 };
