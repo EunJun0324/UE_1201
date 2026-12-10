@@ -1,5 +1,6 @@
 #include "MPCharacter.h"
 #include "MPLogHelpers.h"
+#include "MPCoinCollectorComponent.h"
 #include "Camera/CameraComponent.h"
 #include "Components/CapsuleComponent.h"
 #include "DrawDebugHelpers.h"
@@ -47,6 +48,10 @@ AMPCharacter::AMPCharacter()
 		Camera = CreateDefaultSubobject<UCameraComponent>(TEXT("Camera"));
 		Camera->SetupAttachment(SpringArm, USpringArmComponent::SocketName);
 		Camera->bUsePawnControlRotation = false;
+	}
+
+	{
+		CoinCollector = CreateDefaultSubobject<UMPCoinCollectorComponent>(TEXT("CoinCollector"));
 	}
 }
 

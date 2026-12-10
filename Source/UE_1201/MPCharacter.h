@@ -44,6 +44,10 @@ protected : // Camera
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Camera")
 	TObjectPtr<class UCameraComponent> Camera;
 
+protected :
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Coin")
+	TObjectPtr<class UMPCoinCollectorComponent> CoinCollector;
+
 protected : // Input
 	UPROPERTY(EditDefaultsOnly, Category = "Input")
 	TObjectPtr<class UInputMappingContext> DefaultMappingContext;
@@ -76,4 +80,7 @@ protected : // Dash
 
 private :
 	float LastDashTime = -100.f;
+
+public :
+	FORCEINLINE UMPCoinCollectorComponent* GetColinCollector() const { return CoinCollector; }
 };

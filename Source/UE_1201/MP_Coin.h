@@ -40,16 +40,16 @@ protected :
 	UPROPERTY(VisibleAnywhere, Category = "Coin")
 	TObjectPtr<class URotatingMovementComponent> Rotator;
 
-	UPROPERTY(VisibleAnywhere, Category = "Coin")
+	UPROPERTY(EditAnywhere, Category = "Coin")
 	int32 CoinValue = 1;
 
-	UPROPERTY(VisibleAnywhere, Category = "Coin")
+	UPROPERTY(EditAnywhere, Category = "Coin")
 	float RespawnDelay = 5.f;
 
-	UPROPERTY(VisibleAnywhere, Category = "Coin")
+	UPROPERTY(EditAnywhere, Category = "Coin")
 	FLinearColor CoinColor = FLinearColor::Yellow;
 
-	UPROPERTY(VisibleAnywhere, Category = "Coin")
+	UPROPERTY(EditAnywhere, Category = "Coin")
 	TObjectPtr<class USoundCue> PickupSound;
 
 	UPROPERTY(ReplicatedUsing = OnRep_IsActive)
@@ -59,5 +59,5 @@ private :
 	struct FTimerHandle RespawnTimerHanle;
 
 public:
-	int32 GetCoinValue() const { return 0; }
+	FORCEINLINE int32 GetCoinValue() const { return CoinValue; }
 };
