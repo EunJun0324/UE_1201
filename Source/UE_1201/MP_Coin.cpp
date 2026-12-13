@@ -1,5 +1,6 @@
-#include "MP_Coin.h"
+﻿#include "MP_Coin.h"
 #include "MPLogHelpers.h"
+#include "MPCoinCollectorComponent.h"
 #include "Components/SphereComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "GameFramework/RotatingMovementComponent.h"
@@ -68,12 +69,12 @@ void AMP_Coin::OnCoinBeginOverlap(UPrimitiveComponent * overlappedComponent, AAc
 {
 	if (!HasAuthority() && !bIsActive) return;
 
-	APawn* pawn = Cast<APawn>(otherActor);
-	if (!pawn) return;
+	UMPCoinCollectorComponent* collector = otherActor->FindComponentByClass<UMPCoinCollectorComponent>();
+	if (!collector) return;
 
 	SetCoinActive(false);
 
-	MP_LOG(TEXT("%s 가 코인 획득!"), *GetNameSafe(pawn));
+	collector->CollectCoin(this);
 
 	Multicast_PlayPickupEffect();
 

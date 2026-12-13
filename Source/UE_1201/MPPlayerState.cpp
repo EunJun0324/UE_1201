@@ -1,8 +1,13 @@
-#include "MPPlayerState.h"
+﻿#include "MPPlayerState.h"
 #include "MPLogHelpers.h"
+#include "Net/UnrealNetwork.h"
 
 void AMPPlayerState::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
-{}
+{
+	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
+
+	DOREPLIFETIME(AMPPlayerState, Coins);
+}
 
 void AMPPlayerState::BeginPlay()
 {
@@ -12,7 +17,19 @@ void AMPPlayerState::BeginPlay()
 }
 
 void AMPPlayerState::AddCoins(int32 delta)
-{}
+{
+	if (!HasAuthority()) return;
+
+	Coins = FMath::Max(0, Coins + delta);
+
+	ForceNetUpdate();
+
+	OnRep_Coins();
+}
 
 void AMPPlayerState::OnRep_Coins()
-{}
+{
+	MP_LOG(TEXT("%s Coins = %d"), *GetPlayerName(), Coins);
+
+	OnCoinsChanged.Broadcast(Coins);
+}
