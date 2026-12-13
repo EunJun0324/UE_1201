@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
@@ -16,6 +16,9 @@ public:
 
 protected:
 	virtual void BeginPlay() override;
+
+public :
+	void ResetCoin();
 
 protected :
 	UFUNCTION()
@@ -56,7 +59,7 @@ protected :
 	bool bIsActive = true;
 
 private :
-	struct FTimerHandle RespawnTimerHanle;
+	struct FTimerHandle RespawnTimerHandle;
 
 public:
 	FORCEINLINE int32 GetCoinValue() const { return CoinValue; }

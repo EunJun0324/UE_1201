@@ -1,6 +1,7 @@
 ﻿#include "MP_Coin.h"
 #include "MPLogHelpers.h"
 #include "MPCoinCollectorComponent.h"
+#include "MPGameState.h"
 #include "Components/SphereComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "GameFramework/RotatingMovementComponent.h"
@@ -59,6 +60,12 @@ void AMP_Coin::BeginPlay()
 	Collision->OnComponentBeginOverlap.AddDynamic(this, &AMP_Coin::OnCoinBeginOverlap);
 }
 
+void AMP_Coin::ResetCoin()
+{
+	GetWorldTimerManager().ClearTimer(RespawnTimerHandle);
+	SetCoinActive(true);
+}
+
 void AMP_Coin::OnRep_IsActive()
 {
 	Mesh->SetVisibility(bIsActive);
@@ -68,6 +75,9 @@ void AMP_Coin::OnRep_IsActive()
 void AMP_Coin::OnCoinBeginOverlap(UPrimitiveComponent * overlappedComponent, AActor * otherActor, UPrimitiveComponent * otherComp, int32 otherBodyIndex, bool bFromSweep, const FHitResult & sweepResult)
 {
 	if (!HasAuthority() && !bIsActive) return;
+
+	const AMPGameState* gameState = GetWorld()->GetGameState<AMPGameState>();
+	if (!gameState || !gameState->IsPlaying()) return;
 
 	UMPCoinCollectorComponent* collector = otherActor->FindComponentByClass<UMPCoinCollectorComponent>();
 	if (!collector) return;
@@ -80,7 +90,7 @@ void AMP_Coin::OnCoinBeginOverlap(UPrimitiveComponent * overlappedComponent, AAc
 
 	if (RespawnDelay > 0.f)
 	{
-		GetWorldTimerManager().SetTimer(RespawnTimerHanle,
+		GetWorldTimerManager().SetTimer(RespawnTimerHandle,
 			FTimerDelegate::CreateUObject(this, &AMP_Coin::SetCoinActive, true), RespawnDelay, false);
 	}
 }

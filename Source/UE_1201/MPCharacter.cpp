@@ -1,6 +1,8 @@
-#include "MPCharacter.h"
+﻿#include "MPCharacter.h"
 #include "MPLogHelpers.h"
 #include "MPCoinCollectorComponent.h"
+#include "MPPlayerController.h"
+#include "MPGameMode.h"
 #include "Camera/CameraComponent.h"
 #include "Components/CapsuleComponent.h"
 #include "DrawDebugHelpers.h"
@@ -59,10 +61,9 @@ void AMPCharacter::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
 
-	if (bShowRoleDebug)
-	{
-		DrawRoleDebug();
-	}
+	if (bShowRoleDebug) { DrawRoleDebug(); }
+
+	if (HasAuthority()) { CheckFall(); }
 }
 
 void AMPCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
@@ -149,8 +150,26 @@ void AMPCharacter::PerformDash()
 	LaunchCharacter(direction * DashStrength + FVector(0.f, 0.f, 150.f), true, false);
 }
 
+void AMPCharacter::CheckFall()
+{
+	if (bHasFallen || GetActorLocation().Z > FallZ) return;
+
+	bHasFallen = true;
+
+	if (AMPGameMode* gameMode = GetWorld()->GetAuthGameMode<AMPGameMode>())
+	{ gameMode->HandlePlayerFell(this); }
+}
+
+bool AMPCharacter::IsInputLocked() const
+{
+	const AMPPlayerController* playerController = GetController<AMPPlayerController>();
+	return playerController && playerController->IsInputLocked();
+}
+
 void AMPCharacter::Move(const FInputActionValue& Value)
 {
+	if (IsInputLocked()) return;
+
 	const FVector2D Axis = Value.Get<FVector2D>();
 	if (!Controller) return;
 	
@@ -165,6 +184,8 @@ void AMPCharacter::Move(const FInputActionValue& Value)
 
 void AMPCharacter::Look(const FInputActionValue & Value)
 {
+	if (IsInputLocked()) return;
+
 	const FVector2D Axis = Value.Get<FVector2D>();
 	AddControllerYawInput(Axis.X);
 	AddControllerPitchInput(Axis.Y);
@@ -173,6 +194,8 @@ void AMPCharacter::Look(const FInputActionValue & Value)
 
 void AMPCharacter::Dash()
 {
+	if (IsInputLocked()) return;
+
 	if (!CanDash()) return;
 
 	if (!HasAuthority())
@@ -185,6 +208,8 @@ void AMPCharacter::Dash()
       
 void AMPCharacter::Jump()
 {
+	if (IsInputLocked()) return;
+
 	Super::Jump();
 }
 

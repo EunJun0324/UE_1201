@@ -1,10 +1,11 @@
 ﻿#include "MPCoinCollectorComponent.h"
 #include "MP_Coin.h"
 #include "MPPlayerState.h"
+#include "MPHUD.h"
 #include "GameFramework/Pawn.h"
+#include "GameFramework/PlayerController.h"
 #include "Net/UnrealNetwork.h"
 #include "TimerManager.h"
-#include "Kismet/KismetSystemLibrary.h"
 
 UMPCoinCollectorComponent::UMPCoinCollectorComponent()
 {
@@ -45,17 +46,28 @@ void UMPCoinCollectorComponent::CollectCoin(AMP_Coin* coin)
 		&UMPCoinCollectorComponent::OnRep_Streak, StreakWindow, false);
 }
 
+AMPHUD* UMPCoinCollectorComponent::GetLocalHUD() const
+{
+	if (!IsOwnerLocallyControllered()) return nullptr;
+
+	const APawn* pawn = Cast<APawn>(GetOwner());
+	const APlayerController* playerController = pawn->GetController<APlayerController>();
+
+	return playerController ? playerController->GetHUD<AMPHUD>() : nullptr;
+}
+
 void UMPCoinCollectorComponent::OnRep_Streak()
 {
 	if (!IsOwnerLocallyControllered()) return;
 
-	if (Streak >= 2)
-	{ UKismetSystemLibrary::PrintString(this, FString::Printf(TEXT("%d 연속!"), Streak), true, true, FLinearColor(1.0f, 0.5f, 0.f), 1.f); }
+	if (AMPHUD* hud = GetLocalHUD())
+	{ hud->SetStreak(Streak); }
 }
 
 void UMPCoinCollectorComponent::Client_OnCoinCollected_Implementation(int32 amount)
 {
-	UKismetSystemLibrary::PrintString(this, FString::Printf(TEXT("+%d 코인"), amount), true, true, FLinearColor::Yellow, 1.f);
+	if (AMPHUD* hud = GetLocalHUD())
+	{ hud->ShowCoinPopup(amount); }
 }
 
 void UMPCoinCollectorComponent::ResetStreak()

@@ -19,6 +19,7 @@ public:
 
 public :
 	void CollectCoin(class AMP_Coin* coin);
+	class AMPHUD* GetLocalHUD() const;
 
 protected :
 	UFUNCTION()

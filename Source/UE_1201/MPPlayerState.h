@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 
 #include "CoreMinimal.h"
 #include "GameFramework/PlayerState.h"
@@ -19,6 +19,7 @@ protected :
 
 public :
 	void AddCoins(int32 delta);
+	void ResetCoins();
 
 public:
 	FOnCoinsChanged OnCoinsChanged;

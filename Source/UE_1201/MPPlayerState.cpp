@@ -1,5 +1,6 @@
 ﻿#include "MPPlayerState.h"
 #include "MPLogHelpers.h"
+#include "MPGameState.h"
 #include "Net/UnrealNetwork.h"
 
 void AMPPlayerState::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
@@ -27,9 +28,23 @@ void AMPPlayerState::AddCoins(int32 delta)
 	OnRep_Coins();
 }
 
+void AMPPlayerState::ResetCoins()
+{
+	if (!HasAuthority()) return;
+	
+	Coins = 0;
+
+	ForceNetUpdate();
+
+	OnRep_Coins();
+}
+
 void AMPPlayerState::OnRep_Coins()
 {
 	MP_LOG(TEXT("%s Coins = %d"), *GetPlayerName(), Coins);
 
 	OnCoinsChanged.Broadcast(Coins);
+
+	if (AMPGameState* gameState = GetWorld()->GetGameState<AMPGameState>())
+	{ gameState->OnScoreboardChanged.Broadcast(); }
 }

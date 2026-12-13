@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 
 #include "CoreMinimal.h"
 #include "GameFramework/PlayerController.h"
@@ -11,4 +11,14 @@ class UE_1201_API AMPPlayerController : public APlayerController
 	
 protected :
 	virtual void BeginPlay() override;
+
+public :
+	UFUNCTION(Client, Reliable)
+	void Client_SetInputLocked(bool bLocked);
+
+private :
+	bool bInputLocked = false;
+
+public :
+	FORCEINLINE bool IsInputLocked() const { return bInputLocked; }
 };

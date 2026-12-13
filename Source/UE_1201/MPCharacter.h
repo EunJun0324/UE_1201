@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 
 #include "CoreMinimal.h"
 #include "GameFramework/Character.h"
@@ -30,6 +30,8 @@ protected :
 	void DrawRoleDebug();
 	bool CanDash() const;
 	void PerformDash();
+	void CheckFall();
+	bool IsInputLocked() const;
 
 protected :
 	void Move(const struct FInputActionValue& Value);
@@ -78,8 +80,12 @@ protected : // Dash
 	UPROPERTY(EditDefaultsOnly, Category = "Dash")
 	TObjectPtr<class USoundCue> DashSound;
 
+	UPROPERTY(EditDefaultsOnly, Category = "Respawn")
+	float FallZ = -1000.f;
+
 private :
 	float LastDashTime = -100.f;
+	bool bHasFallen = false;
 
 public :
 	FORCEINLINE UMPCoinCollectorComponent* GetColinCollector() const { return CoinCollector; }
